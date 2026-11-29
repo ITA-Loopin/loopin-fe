@@ -54,7 +54,8 @@ export default function HomePage() {
   } from "@/components/home";
   import { useDailyLoops } from "@/hooks/useDailyLoops";
   import { useRouter } from "next/navigation";
-  
+  import { markAppSeen, maybeRequestAppReview } from "@/lib/appReview";
+
   dayjs.locale("ko");
   
   export default function HomePage() {
@@ -84,12 +85,27 @@ export default function HomePage() {
   
     // 루프 목록이 비어있는지 확인
     const isEmpty = loopList.length === 0;
-  
+
+    // 앱(WebView)에서 처음 본 날 기록 — 평가 요청 최소 사용 기간 판단용
+    useEffect(() => {
+      markAppSeen();
+    }, []);
+
+    // 오늘 루프를 100% 채운 순간에 스토어 평가 요청 (도넛이 다 찬 걸 본 뒤 띄우도록 지연)
+    useEffect(() => {
+      if (isLoading || isEmpty || totalProgress < 100) return;
+      const timerId = window.setTimeout(() => maybeRequestAppReview(), 1500);
+      return () => window.clearTimeout(timerId);
+    }, [isLoading, isEmpty, totalProgress]);
+
     useEffect(() => {
       if (isLoading || !isEmpty) {
-        setTooltipVisible(false);
+        const fadeId = window.requestAnimationFrame(() => setTooltipVisible(false));
         const hideTimer = window.setTimeout(() => setShowTooltip(false), 300);
-        return () => window.clearTimeout(hideTimer);
+        return () => {
+          window.cancelAnimationFrame(fadeId);
+          window.clearTimeout(hideTimer);
+        };
       }
 
       const updatePosition = () => {
