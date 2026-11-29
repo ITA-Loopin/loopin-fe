@@ -100,9 +100,12 @@ export default function HomePage() {
 
     useEffect(() => {
       if (isLoading || !isEmpty) {
-        setTooltipVisible(false);
+        const fadeId = window.requestAnimationFrame(() => setTooltipVisible(false));
         const hideTimer = window.setTimeout(() => setShowTooltip(false), 300);
-        return () => window.clearTimeout(hideTimer);
+        return () => {
+          window.cancelAnimationFrame(fadeId);
+          window.clearTimeout(hideTimer);
+        };
       }
 
       const updatePosition = () => {
