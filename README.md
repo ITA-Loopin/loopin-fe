@@ -1,3 +1,46 @@
+# Loopin 웹 프론트엔드
+
+AI 플래너와 함께 습관과 루틴을 만들고, 팀원과 함께 지켜 나가는 루틴 플랫폼 **Loopin**의 웹 프론트엔드입니다.
+같은 코드베이스를 웹뷰 앱에 얹어 iOS와 Android로도 출시했습니다.
+
+- 서비스: https://loopin.co.kr
+- App Store: https://apps.apple.com/kr/app/id6775146643
+- Google Play: https://play.google.com/store/apps/details?id=com.loopin.co.kr
+
+## 주요 기능
+
+- **AI 플래너 채팅**: SSE 스트리밍으로 AI 응답을 실시간으로 보여 주고, 추천 루틴을 고르면 바로 홈의 루프 목록에 반영
+- **루프(루틴) 관리**: 루프 추가, 캘린더, 달성률 분석
+- **팀 루프와 팀 채팅**: 팀원과 루프를 함께 관리하고 WebSocket으로 실시간 채팅
+- **알림**: Firebase Cloud Messaging 푸시 알림
+- **온보딩과 인증**: OAuth 로그인, 닉네임 설정, 온보딩
+
+## 기술 스택
+
+- Next.js (App Router), React 19, TypeScript
+- Redux Toolkit, TanStack Query
+- Tailwind CSS, Radix UI, shadcn/ui
+- SSE, WebSocket, Firebase Cloud Messaging
+- Vitest, MSW, Storybook
+
+## 프로젝트 구조
+
+```
+src/
+├── app/
+│   ├── (unauth)/     # 로그인, 온보딩, 약관 등 로그인 전 화면
+│   ├── (auth)/       # 홈, 플래너, 캘린더, 팀, 분석, 마이페이지
+│   │   └── @header/  # 패럴렐 라우트로 분리한 화면별 헤더
+│   └── (marketing)/  # 서비스 소개 페이지
+├── components/       # 화면별 컴포넌트와 공통 UI
+├── services/         # API 호출 모듈 (+ 단위 테스트)
+├── hooks/            # 플래너 채팅, 팀 채팅 등 커스텀 훅
+├── store/            # Redux 슬라이스
+└── stories/          # Storybook
+```
+
+## 개발 환경
+
 pnpm: 10.18.0
 node: 22
 
@@ -35,41 +78,7 @@ mkcert -key-file certs/local-loopin-key.pem -cert-file certs/local-loopin-cert.p
 pnpm dev
 ```
 
-주요 파일
-
-- `src/app/login/page.tsx` - 로그인 페이지
-- `src/app/auth/nickname/page.tsx` - 닉네임 설정
-- `src/store/slices/authSlice.ts` - Redux 인증 상태
-- `next.config.ts` - API 프록시 설정
-
-기술 스택
-
-- Next.js 15 (App Router)
-- Redux Toolkit
-- TailwindCSS
-- pnpm
-
-환경 변수
-
-프로젝트 구조
-
 ```bash
-my-app/
-├── app/
-│   ├── layout.tsx        # 전역 레이아웃 (Providers 포함)
-│   ├── globals.css       # Tailwind 기본 스타일
-│   ├── page.tsx          # 기본 페이지
-│   └── providers.tsx     # Redux Provider 설정
-├── components/
-│   └── ui/               # shadcn/ui 컴포넌트
-├── store/
-│   ├── store.ts          # Redux 스토어
-│   └── slices/
-│       └── counterSlice.ts
-├── public/
-├── .eslintrc.json
-├── tailwind.config.js
-├── tsconfig.json
-├── package.json
-└── README.md
+pnpm test        # 단위 테스트 (Vitest)
+pnpm storybook   # 컴포넌트 문서
 ```
